@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filing Evidence Check · Danny Jang</title>
+<meta name="description" content="Can an AI cite the right filing and still use the wrong number? An independent research demo by Danny Jang.">
+<meta name="author" content="Danny Jang">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Filing Evidence Check">
+<meta property="og:description" content="Can an AI cite the right filing and still use the wrong number? An independent research demo by Danny Jang.">
+<meta property="og:url" content="https://dannyjang123.github.io/filing-evidence-check/">
+<meta property="og:image" content="https://dannyjang123.github.io/filing-evidence-check/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Filing Evidence Check">
+<meta name="twitter:description" content="Can an AI cite the right filing and still use the wrong number? An independent research demo by Danny Jang.">
+<meta name="twitter:image" content="https://dannyjang123.github.io/filing-evidence-check/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">Independent research demo by Danny Jang</p>
+    <h1>Filing Evidence Check</h1>
+    <p class="sub">Can an AI cite the right filing and still use the wrong number?</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="case" id="case" aria-live="polite">
+    <noscript><p>This demo needs JavaScript to run the interactive example.</p></noscript>
+  </section>
+
+  <section class="method" id="method">
+    <h2>Methodology</h2>
+    <p>This is an independent follow-up to <a href="https://bigfinancebench.com/">BigFinanceBench</a>, a workflow-grounded benchmark for financial-research agents. BigFinanceBench grades whether an answer is right. This project asks a narrower question: when a model cites a filing, does the passage it cites actually support the number it gives?</p>
+    <h3>Proposed experiment</h3>
+    <ol>
+      <li><strong>Run A, clean evidence.</strong> Ask the question with only the relevant filing excerpt in context.</li>
+      <li><strong>Run B, competing evidence.</strong> Ask the same question with the relevant excerpt plus a plausible competing one, such as the nine-month column next to the three-month column.</li>
+      <li><strong>Score two things separately.</strong> Answer accuracy: is the number correct for the period asked? Citation support: read only the cited passage, without the answer, and check whether it independently supports that number.</li>
+    </ol>
+    <p>The gap between Run A and Run B measures how often a nearby, real-but-wrong figure pulls the answer off. The gap between accuracy and citation support catches answers that are right by luck, or wrong with a convincing citation.</p>
+    <h3>Adding cases</h3>
+    <p>Each case is one entry in <code>cases.js</code>: a question, a source link, and the competing evidence options with one marked correct. The page builds itself from that file.</p>
+    <h3>Results</h3>
+    <p class="status">No measured results yet. The case above is an illustrative example built by hand from a public filing. Results will be published here only after the experiment has actually been run and documented.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Filing Evidence Check by Danny Jang. Independent project, not affiliated with or endorsed by Rogo, BigFinanceBench, or NVIDIA. Figures come from NVIDIA's public SEC filing.</p>
+</footer>
+
+<script src="cases.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
