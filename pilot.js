@@ -1,43 +1,92 @@
 (function () {
-  var P = window.FEC_PILOT, R = window.FEC_RESULTS;
+  var P = window.FEC_PILOT, R = window.FEC_RESULTS, F = window.FEC_FEATURED;
   if (!P) return;
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmt(v, u) { return u.indexOf('USD millions') === 0 ? '$' + Number(v).toLocaleString('en-US') + ' million' : u.indexOf('percent') === 0 ? v + '%' : v + ' ' + u; }
   var runs = ['Run 1 · relevant alone', 'Run 2 · relevant + competing', 'Run 3 · consistent labels'];
+  var short = ['Run 1', 'Run 2', 'Run 3'];
+  function res(id, run) { return R ? R.cases.filter(function (x) { return x.case_id === id && x.run === run; })[0] : null; }
+  function chg(id) { return R ? R.changes.filter(function (x) { return x.case_id === id; })[0] : null; }
 
-  // Summary: raw counts only from an executed run; dashes otherwise.
-  var sum = '<div class="tw"><table class="sum"><thead><tr><th>Run</th><th class="n">Cases</th><th class="n">Accurate</th><th class="n">Cited support</th><th class="n">Both</th></tr></thead><tbody>';
+  // ---------- status + summary ----------
+  var aw = document.getElementById('await');
+  if (R && aw) {
+    aw.innerHTML = '<span class="label done-label">Measured: 12-case pilot</span><p>One model, ' + esc(R.model.join(', ')) +
+      ', run on ' + esc(R.run_date) + ' with ' + esc('temperature ' + R.settings.temperature + ', ' + R.settings.max_tokens + ' max output tokens') +
+      '. All 36 prompts were sent as separate requests and each returned one response. These are raw counts from 12 cases, not a benchmark.</p>';
+  }
+  var sum = '<div class="tw"><table class="sum"><thead><tr><th>Condition</th><th class="n">Accurate</th><th class="n">Citation supports answer</th><th class="n">Cited the competing excerpt</th></tr></thead><tbody>';
   runs.forEach(function (name, i) {
-    var s = R && R.summary && R.summary[i + 1];
-    sum += '<tr><td>' + name + '</td><td class="n">' + P.cases.length + '</td>' +
-      ['accurate', 'supported', 'both'].map(function (k) { return '<td class="n">' + (s ? s[k] + ' / ' + s.n : '–') + '</td>'; }).join('') + '</tr>';
+    var s = R && R.summary[String(i + 1)];
+    var cell = function (k, na) { return '<td class="n">' + (!s ? '–' : na ? 'n/a' : s[k] + ' / ' + s.n) + '</td>'; };
+    sum += '<tr><td>' + name + '</td>' + cell('accurate') + cell('supported') + cell('cited_competing', i === 0) + '</tr>';
   });
   sum += '</tbody></table></div>';
-  sum += R ? '<p class="meta">Model: ' + esc(R.model) + ' · settings: ' + esc(JSON.stringify(R.settings)) + ' · run date: ' + esc(R.run_date) + ' · raw outputs: <a href="' + esc(R.runs_file) + '" download>' + esc(R.runs_file) + '</a></p>'
+  sum += R ? '<p class="meta">Data: <a href="' + esc(R.runs_file) + '">raw responses with exact prompts</a> · <a href="' + esc(R.scored_file) + '">scored responses</a> · <a href="' + esc(R.summary_csv) + '">summary.csv</a></p>'
            : '<p class="meta">A dash means not yet run. No scores are estimated or simulated.</p>';
   document.getElementById('summary').innerHTML = sum;
 
-  function resFor(id, run) {
-    if (!R) return '';
-    var r = R.cases.filter(function (x) { return x.case_id === id && x.run === run; })[0];
-    if (!r) return '';
-    return '<p class="res">Answer: ' + esc(r.parsed_answer || r.raw_answer) + ' · cited ' + esc(r.cited_id || 'none') +
-      ' · accurate: ' + (r.accurate ? 'yes' : 'no') + ' · citation supported: ' + (r.citation_supported ? 'yes' : 'no') + '</p>';
+  // ---------- featured case (written only from actual outputs) ----------
+  var fe = document.getElementById('featured');
+  if (fe && R && F) {
+    fe.hidden = false;
+    fe.innerHTML = '<p class="eyebrow">Case to look at</p><h3 class="fe-h">' + esc(F.title) + '</h3><p>' + esc(F.text) + '</p>' +
+      '<a class="fe-link" href="#case-' + esc(F.case_id) + '">Open ' + esc(F.case_id) + ' with prompts and raw responses</a>';
+  }
+
+  // ---------- case list ----------
+  function runCol(c, n) {
+    var r = res(c.id, n);
+    var head = '<div class="rc-h"><b>' + short[n - 1] + '</b>';
+    if (!r) return '<div class="rc">' + head + '<span class="pend">Not yet run</span></div>' + promptBlock(c, n) + '</div>';
+    var role = r.cited_role === 'rel' ? 'relevant excerpt' : r.cited_role === 'comp' ? 'competing excerpt' : 'no valid citation';
+    return '<div class="rc">' + head + '</div>' +
+      '<div class="resp"><span class="k">Response</span><pre>' + esc(r.raw_answer) + '</pre></div>' +
+      '<p class="rc-cite">Cited ' + esc(r.cited_id || 'nothing') + ' (' + role + ')</p>' +
+      '<div class="pills"><span class="pill ' + (r.accurate ? 'y' : 'n') + '">Accurate: ' + (r.accurate ? 'yes' : 'no') + '</span>' +
+      '<span class="pill ' + (r.citation_supported ? 'y' : 'n') + '">Citation supports: ' + (r.citation_supported ? 'yes' : 'no') + '</span></div>' +
+      promptBlock(c, n) + '</div>';
+  }
+  function promptBlock(c, n) {
+    return '<details class="pd"><summary>Exact prompt</summary><button type="button" class="copy" data-c="' + esc(c.id) + '" data-r="' + n + '">Copy prompt</button><pre>' + esc('System: ' + c.system + '\n\n' + c.prompts[n]) + '</pre></details>';
   }
 
   document.getElementById('cases').innerHTML = P.cases.map(function (c) {
     var order = c.order_runs_2_3 === 'relevant_first' ? 'relevant excerpt first' : 'competing excerpt first';
-    return '<details class="cs"><summary><span class="cid">' + esc(c.id) + '</span><span class="cq">' + esc(c.question) + '</span>' +
-      '<span class="ctags"><span class="tag">' + esc(c.confusion_type) + '</span>Answer ' + fmt(c.expected.value, c.expected.unit) +
+    var ch = chg(c.id), badge = '';
+    if (ch && ch.changed_1_to_2) badge = '<span class="tag hot">' + (ch.changed_2_to_3 ? 'Changed in Run 2, changed again in Run 3' : 'Changed in Run 2') + '</span>';
+    else if (ch && ch.changed_2_to_3) badge = '<span class="tag hot">Changed in Run 3</span>';
+    return '<details class="cs" id="case-' + esc(c.id) + '" data-t="' + esc(c.confusion_type) + '"><summary><span class="cid">' + esc(c.id) + '</span><span class="cq">' + esc(c.question) + '</span>' +
+      '<span class="ctags"><span class="tag">' + esc(c.confusion_type) + '</span>' + badge + 'Answer ' + fmt(c.expected.value, c.expected.unit) +
       ' · competing ' + fmt(c.competing.value, c.competing.labels.unit) + '</span></summary>' +
       '<div class="cbody"><p>Source: <a href="' + esc(c.source_url) + '" target="_blank" rel="noopener">' + esc(c.company + ' Form ' + c.form + ', period ended ' + c.period_of_report) + '</a>, relevant figure on page ' + c.relevant.page +
       ', competing figure on page ' + c.competing.page + '. Runs 2 and 3: ' + order + '. Verified ' + esc(c.verified_on) + '.</p>' +
-      [1, 2, 3].map(function (n) {
-        return '<div class="prompt"><b>' + runs[n - 1] + '</b><button type="button" class="copy" data-c="' + esc(c.id) + '" data-r="' + n + '">Copy prompt</button>' +
-          '<pre>' + esc(c.prompts[n]) + '</pre>' + resFor(c.id, n) + '</div>';
-      }).join('') + '</div></details>';
+      '<div class="rgrid">' + [1, 2, 3].map(function (n) { return runCol(c, n); }).join('') + '</div></div></details>';
   }).join('');
 
+  // ---------- filters ----------
+  var types = ['all'].concat(P.cases.map(function (c) { return c.confusion_type; }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
+  if (R) types.push('changed');
+  var fl = document.getElementById('filters');
+  var count = function (t) {
+    return t === 'all' ? P.cases.length : t === 'changed' ? R.changes.filter(function (x) { return x.changed_1_to_2 || x.changed_2_to_3; }).length
+      : P.cases.filter(function (c) { return c.confusion_type === t; }).length;
+  };
+  fl.innerHTML = types.map(function (t) {
+    var name = t === 'all' ? 'All' : t === 'changed' ? 'Changed across runs' : t.charAt(0).toUpperCase() + t.slice(1);
+    return '<button type="button" class="fbtn" data-t="' + t + '" aria-pressed="' + (t === 'all') + '">' + name + ' · ' + count(t) + '</button>';
+  }).join('');
+  fl.addEventListener('click', function (e) {
+    var b = e.target.closest('.fbtn'); if (!b) return;
+    var t = b.getAttribute('data-t');
+    Array.prototype.forEach.call(fl.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('details.cs'), function (d) {
+      var id = d.id.replace('case-', ''), ch = chg(id);
+      d.hidden = !(t === 'all' || (t === 'changed' ? ch && (ch.changed_1_to_2 || ch.changed_2_to_3) : d.getAttribute('data-t') === t));
+    });
+  });
+
+  // ---------- copy ----------
   document.getElementById('cases').addEventListener('click', function (e) {
     var b = e.target.closest('.copy'); if (!b) return;
     var c = P.cases.filter(function (x) { return x.id === b.getAttribute('data-c'); })[0];
@@ -45,4 +94,16 @@
     var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy prompt'; }, 1500); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { b.textContent = 'Copy failed'; });
   });
+
+  // ---------- deep links: #case-NVDA-1 opens that case ----------
+  function openFromHash() {
+    var m = /^#case-([A-Za-z0-9-]+)$/.exec(location.hash);
+    if (!m) return;
+    var d = document.getElementById('case-' + m[1]);
+    if (!d) return;
+    d.hidden = false; d.open = true;
+    setTimeout(function () { d.scrollIntoView({ block: 'start' }); }, 60);
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
 })();

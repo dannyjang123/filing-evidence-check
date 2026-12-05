@@ -15,9 +15,9 @@ One illustrative case from NVIDIA's Form 10-Q for the quarter ended October 27, 
 
 Source: https://www.sec.gov/Archives/edgar/data/1045810/000104581024000316/nvda-20241027.htm
 
-## Pilot (awaiting results)
+## Pilot: 12 cases
 
-Twelve source-verified cases across NVIDIA (10-Q, quarter ended Oct 27, 2024), Apple (10-K, fiscal 2024), and Microsoft (10-Q, quarter ended Sep 30, 2024). Each case pairs the excerpt that answers the question with a real competing figure from the same filing: a different period, segment, metric, or unit.
+Twelve source-verified cases across NVIDIA (10-Q, quarter ended Oct 27, 2024), Apple (10-K, fiscal 2024), and Microsoft (10-Q, quarter ended Sep 30, 2024). Each case pairs the excerpt that answers the question with a real competing figure from the same filing: a different period, segment, metric, or unit. Every figure and page number was read from the filing on sec.gov.
 
 Three runs per case:
 
@@ -25,30 +25,33 @@ Three runs per case:
 2. Relevant plus competing excerpt, as filed.
 3. The same two excerpts in the same order, each with a label line giving period, metric, segment, and unit in consistent vocabulary.
 
-Question, instructions, and settings (temperature 0, 200 max tokens) are fixed. Each prompt is a separate request. Excerpt order alternates across cases and is the same in runs 2 and 3.
+The question, instructions, and settings (temperature 0, 200 max output tokens) are identical across runs; `pilot/prompts.py` asserts this. Each prompt is a separate request with no shared history. Excerpt order alternates across cases (six relevant-first, six competing-first, two of each per company) and is the same in runs 2 and 3.
 
-Scores: answer accuracy and citation support (the cited excerpt alone contains the right figure) are recorded separately.
+### Scores
 
-**No model runs have been executed yet. No results are published.**
+- **Answer accuracy:** the stated number, converted to the expected unit, matches the filing figure the question asks for.
+- **Citation support:** the cited excerpt, read on its own, supports the stated answer as an answer to the question (it carries the asked period, metric, segment, and unit, and its figure matches the stated number). A right number with the wrong citation is accurate but unsupported.
+- Diagnostic: whether the stated number appears in the cited excerpt at all, which catches a real number cited to the real excerpt for the wrong question.
 
 ### Files
 
-- `pilot/build_cases.py` → `data/cases.json` (source of truth; every figure checked on sec.gov, with page numbers)
-- `pilot/prompts.py` → `data/prompts.jsonl` (the exact 36 prompts)
+- `pilot/build_cases.py` → `data/cases.json`: source of truth, with page numbers and source links
+- `pilot/prompts.py` → `data/prompts.jsonl`: the exact 36 prompts
 - `pilot/export.py` → `pilot-data.js` and `data/cases.csv`
-- `pilot/run_pilot.py` executes all prompts against one model and saves exact prompts, raw answers, model, settings, and timestamps to `outputs/`
-- `pilot/score.py` scores a runs file and writes `results.js`, which the site displays
+- `pilot/run_pilot.py`: sends every prompt as its own request, retries transient API errors, resumes if interrupted, and refuses to finish unless all 36 prompts have one valid response. Saves exact prompts, raw responses, model version, settings, and timestamps to `outputs/`.
+- `pilot/score.py`: scores a runs file and writes `outputs/scored-*.jsonl`, `outputs/summary.csv`, and `results.js` (which the site displays)
 
-### Running it
+### Reproducing
 
 ```
 python3 pilot/build_cases.py && python3 pilot/prompts.py && python3 pilot/export.py
-export OPENAI_API_KEY=...   # or ANTHROPIC_API_KEY with --provider anthropic
-python3 pilot/run_pilot.py --provider openai --model <model-name>
-python3 pilot/score.py outputs/runs-<model-name>-<date>.jsonl
+# API key: set ANTHROPIC_API_KEY (or OPENAI_API_KEY) in your shell, or put it in .env.local (gitignored)
+python3 pilot/run_pilot.py --provider anthropic --model claude-sonnet-5-5
+python3 pilot/score.py outputs/runs-claude-sonnet-5-5-<date>.jsonl
+python3 -m http.server   # then open http://localhost:8000
 ```
 
-Commit `outputs/` and `results.js` together so the published scores always trace to raw outputs.
+Commit `outputs/` and `results.js` together so published scores always trace to raw responses. Never commit `.env.local`.
 
 ## Adding cases
 

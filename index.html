@@ -19,64 +19,147 @@
 <meta name="twitter:image" content="https://dannyjang123.github.io/filing-evidence-check/og-image.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still');</script>
 </head>
 <body>
-<header class="top">
+<nav class="nav">
+  <a class="brand" href="#top">Filing Evidence Check</a>
+  <div class="links"><a href="#story">How it fails</a><a href="#runs">The test</a><a href="#pilot">Pilot</a><a href="#method">Method</a></div>
+  <span class="by">Danny Jang</span>
+</nav>
+
+<header class="hero" id="top">
   <div class="wrap">
-    <p class="kicker">Independent research demo by Danny Jang</p>
-    <h1>Filing Evidence Check</h1>
-    <p class="sub">Can an AI cite the right filing and still use the wrong number?</p>
+    <p class="kicker rise">Independent research demo by Danny Jang</p>
+    <h1 class="rise">Filing Evidence Check</h1>
+    <p class="sub rise">Can an AI cite the right filing and still use the wrong number?</p>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="case" id="case" aria-live="polite">
+<main>
+  <section class="wrap case" id="case" aria-live="polite">
     <noscript><p>This demo needs JavaScript to run the interactive example.</p></noscript>
   </section>
 
-  <section class="pilot" id="pilot">
-    <p class="label await">Awaiting results</p>
-    <h2>Pilot: 12 source-verified cases</h2>
-    <p class="lead">Twelve questions across NVIDIA, Apple, and Microsoft filings. Each pairs the excerpt that answers the question with a real competing figure from the same filing: a different period, segment, metric, or unit. Every figure was checked against the filing on sec.gov.</p>
-    <p class="status">No model has been run on these cases yet. The prompts below are final and runnable. Measured results will appear here only after an actual run, with the exact prompts, raw answers, model name, settings, and run date saved alongside the scores.</p>
-    <div id="summary"></div>
-    <h3>Downloads</h3>
-    <ul class="dl">
-      <li><a href="data/cases.json" download>cases.json</a> · all 12 cases with excerpts, labels, pages, and source links</li>
-      <li><a href="data/cases.csv" download>cases.csv</a> · the same cases as a spreadsheet</li>
-      <li><a href="data/prompts.jsonl" download>prompts.jsonl</a> · the exact 36 prompts (12 cases × 3 runs)</li>
-      <li><a href="pilot/run_pilot.py" download>run_pilot.py</a> and <a href="pilot/score.py" download>score.py</a> · runner and scorer, no packages needed</li>
-    </ul>
-    <h3>Cases</h3>
-    <p class="hint">Open a case to see its three prompts exactly as they would be sent.</p>
-    <div id="cases"></div>
+  <section class="statement" id="statement">
+    <div class="wrap"><p class="reveal-words">Both numbers come from the same filing, the same page, and the same row. A citation can point to exactly the right place and still sit next to the wrong number. This project tests how often that happens.</p></div>
   </section>
 
-  <section class="method" id="method">
-    <h2>Methodology</h2>
-    <p>This is an independent follow-up to <a href="https://bigfinancebench.com/">BigFinanceBench</a>, a workflow-grounded benchmark for financial-research agents. BigFinanceBench grades whether an answer is right. This project asks a narrower question: when a model cites a filing, does the passage it cites actually support the number it gives?</p>
-    <h3>Three runs per case</h3>
-    <ol>
-      <li><strong>Run 1, relevant evidence alone.</strong> The question with only the excerpt that answers it, worded as filed.</li>
-      <li><strong>Run 2, relevant plus competing.</strong> The same question with the relevant excerpt and a plausible competing one from the same filing, both worded as filed.</li>
-      <li><strong>Run 3, consistent labels.</strong> The same two excerpts in the same order, each with one added label line naming its period, metric, segment, and unit in the same vocabulary.</li>
-    </ol>
-    <p>The question, instructions, answer format, and model settings stay fixed (temperature 0, 200 max output tokens). Every prompt goes out as its own request with no shared history. The order of the two excerpts alternates across cases (six relevant-first, six competing-first, two of each per company) and stays the same between Run 2 and Run 3.</p>
-    <h3>Scoring</h3>
-    <p><strong>Answer accuracy:</strong> the stated number, converted to the expected unit, matches the filing. <strong>Citation support:</strong> the cited excerpt, read alone, contains the right figure for the period, metric, segment, and unit asked. The two are scored separately, so a right number with the wrong citation, or a wrong number with the right one, both show up.</p>
-    <p>Run 1 versus Run 2 measures how often a nearby real figure pulls the answer off. Run 2 versus Run 3 tests whether consistent labels undo that.</p>
-    <h3>Adding cases</h3>
-    <p>Pilot cases live in <code>pilot/build_cases.py</code>. <code>pilot/prompts.py</code> and <code>pilot/export.py</code> regenerate the prompts and this page's data. The interactive example at the top is one entry in <code>cases.js</code>.</p>
+  <section class="story" id="story">
+    <div class="story-pin">
+      <div class="wrap story-grid">
+        <div class="story-vis" aria-hidden="true">
+          <div class="mock">
+            <div class="mock-q"><span class="chip">Question</span><span id="mq">What was NVIDIA's Data Center revenue for the three months ended October 27, 2024?</span></div>
+            <div class="mock-doc" id="mdoc">
+              <div class="doc-head"><span>NVIDIA Form 10-Q</span><span>Page 23</span></div>
+              <div class="doc-cap">Revenue by specialized markets (in millions)</div>
+              <div class="doc-row doc-cols"><span></span><span>3 mo. 2024</span><span>3 mo. 2023</span><span>9 mo. 2024</span><span>9 mo. 2023</span></div>
+              <div class="doc-row" id="mrow"><span>Data Center</span><span data-c="0">30,771</span><span data-c="1">14,514</span><span data-c="2">79,606</span><span data-c="3">29,121</span></div>
+              <div class="doc-row dim"><span>Gaming</span><span>3,279</span><span>2,856</span><span>8,806</span><span>7,582</span></div>
+            </div>
+            <div class="mock-a" id="ma"><span class="chip">Answer</span><span class="ans" id="mans">$79,606 million</span><span class="cite-chip" id="mcite">Cited: NVIDIA 10-Q, p. 23</span></div>
+            <div class="mock-score" id="msc">
+              <div><span>Right filing cited</span><b class="ok">Yes</b></div>
+              <div><span>Answer accurate</span><b class="no">No</b></div>
+              <div><span>Citation supports the answer</span><b class="no">No</b></div>
+            </div>
+          </div>
+          <p class="mock-note">Illustration of the failure mode, not a recorded model output.</p>
+        </div>
+        <div class="story-steps">
+          <div class="sstep on"><small>1 · The question</small><h3>A specific period, a specific segment.</h3><p>The question asks for one number: Data Center revenue for the three months ended October 27, 2024.</p></div>
+          <div class="sstep"><small>2 · The retrieval</small><h3>It finds the right page.</h3><p>Page 23 of the 10-Q has the answer. It also has the same row for three other periods, all in the same units.</p></div>
+          <div class="sstep"><small>3 · The slip</small><h3>It reads the wrong column.</h3><p>$79,606 million is real. It's Data Center revenue for nine months, not three. Nothing about the number looks wrong on its own.</p></div>
+          <div class="sstep"><small>4 · The check</small><h3>Score the answer and the citation separately.</h3><p>The citation points to the right filing, so a quick check passes it. Read on its own, though, the cited passage doesn't support $79,606 million as the three-month figure. That gap is what this project measures.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap runs" id="runs">
+    <p class="eyebrow fade">The test</p>
+    <h2 class="fade">Same question, three runs.</h2>
+    <p class="lead fade">Each case is asked three times in fresh sessions with fixed settings. Only the evidence changes.</p>
+    <div class="run-grid">
+      <article class="run fade">
+        <span class="run-n">Run 1</span><h3>Relevant evidence alone</h3>
+        <div class="ex ex-rel"><b>E1</b> 3 mo. ended Oct 27, 2024 · Data Center: 30,771</div>
+        <p>Can the model read the right number when it's the only one there?</p>
+      </article>
+      <article class="run fade">
+        <span class="run-n">Run 2</span><h3>Relevant plus competing</h3>
+        <div class="ex ex-rel"><b>E1</b> 3 mo. ended Oct 27, 2024 · Data Center: 30,771</div>
+        <div class="ex ex-comp"><b>E2</b> 9 mo. ended Oct 27, 2024 · Data Center: 79,606</div>
+        <p>Add a real figure from the same filing that answers a slightly different question.</p>
+      </article>
+      <article class="run fade">
+        <span class="run-n">Run 3</span><h3>Same excerpts, consistent labels</h3>
+        <div class="ex ex-rel"><span class="lbl">Period: three months · Metric: revenue · Segment: Data Center · Unit: USD millions</span><b>E1</b> 3 mo. ended Oct 27, 2024 · Data Center: 30,771</div>
+        <div class="ex ex-comp"><span class="lbl">Period: nine months · Metric: revenue · Segment: Data Center · Unit: USD millions</span><b>E2</b> 9 mo. ended Oct 27, 2024 · Data Center: 79,606</div>
+        <p>Same two excerpts in the same order, each with one label line. Does clear labeling undo the slip?</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="pilot" id="pilot">
+    <div class="wrap">
+      <p class="eyebrow fade">Pilot</p>
+      <h2 class="fade">A 12-case pilot.</h2>
+      <p class="lead fade">Questions from NVIDIA, Apple, and Microsoft filings. Each pairs the excerpt that answers the question with a real competing figure from the same filing: a different period, segment, metric, or unit. Every figure was checked against the filing on sec.gov.</p>
+      <div class="stats">
+        <div class="stat fade"><b class="count" data-to="12">12</b><span>cases</span></div>
+        <div class="stat fade"><b class="count" data-to="3">3</b><span>companies</span></div>
+        <div class="stat fade"><b class="count" data-to="36">36</b><span>runnable prompts</span></div>
+      </div>
+      <div class="await fade" id="await"><span class="label await-label">Awaiting results</span><p>No model has been run on these cases yet. The prompts are final. Measured results will appear here only after an actual run, with the exact prompts, raw answers, model name, settings, and run date saved alongside the scores.</p></div>
+      <div id="summary" class="fade"></div>
+      <div class="featured" id="featured" hidden></div>
+      <div class="filters" role="group" aria-label="Filter cases by type" id="filters"></div>
+      <div id="cases"></div>
+      <h3 class="dl-h">Downloads</h3>
+      <ul class="dl">
+        <li><a href="data/cases.json" download>cases.json</a><span>All 12 cases with excerpts, labels, pages, and sources</span></li>
+        <li><a href="data/cases.csv" download>cases.csv</a><span>The same cases as a spreadsheet</span></li>
+        <li><a href="data/prompts.jsonl" download>prompts.jsonl</a><span>The exact 36 prompts, 12 cases × 3 runs</span></li>
+        <li><a href="pilot/run_pilot.py" download>run_pilot.py</a><span>Runs every prompt against one model and saves raw outputs</span></li>
+        <li><a href="pilot/score.py" download>score.py</a><span>Scores accuracy and citation support separately</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap method" id="method">
+    <p class="eyebrow fade">Methodology</p>
+    <h2 class="fade">What gets measured.</h2>
+    <div class="cols">
+      <div class="fade">
+        <h3>Where this comes from</h3>
+        <p>This is an independent follow-up to <a href="https://bigfinancebench.com/">BigFinanceBench</a>, a workflow-grounded benchmark for financial-research agents. BigFinanceBench grades whether an answer is right. This project asks a narrower question: when a model cites a filing, does the passage it cites actually support the number it gives?</p>
+        <h3>Fixed conditions</h3>
+        <p>The question, instructions, answer format, and model settings stay the same across runs (temperature 0, 200 max output tokens). Each prompt is its own request with no shared history. Excerpt order alternates across cases (six relevant-first, six competing-first, two of each per company) and stays the same between Run 2 and Run 3.</p>
+      </div>
+      <div class="fade">
+        <h3>Two scores, kept separate</h3>
+        <p><strong>Answer accuracy:</strong> the stated number, converted to the expected unit, matches the filing figure the question asks for. <strong>Citation support:</strong> the cited excerpt, read on its own, supports the stated answer as an answer to the question. That means it carries the asked period, metric, segment, and unit, and its figure matches the stated number. A right number with the wrong citation counts as accurate but unsupported.</p>
+        <h3>Reading the results</h3>
+        <p>Run 1 versus Run 2 measures how often a nearby real figure pulls the answer off. Run 2 versus Run 3 tests whether consistent labels undo it.</p>
+        <h3>Adding cases</h3>
+        <p>Pilot cases live in <code>pilot/build_cases.py</code>; <code>pilot/prompts.py</code> and <code>pilot/export.py</code> regenerate the prompts and this page's data. The interactive example is one entry in <code>cases.js</code>.</p>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer class="wrap foot">
-  <p>Filing Evidence Check by Danny Jang. Independent project, not affiliated with or endorsed by Rogo, BigFinanceBench, NVIDIA, Apple, or Microsoft. Figures come from public SEC filings by NVIDIA, Apple, and Microsoft.</p>
+<footer class="foot">
+  <div class="wrap">
+    <p>Filing Evidence Check by Danny Jang. Independent project, not affiliated with or endorsed by Rogo, BigFinanceBench, NVIDIA, Apple, or Microsoft. Figures come from public SEC filings.</p>
+  </div>
 </footer>
 
 <script src="cases.js"></script>
 <script src="pilot-data.js"></script>
 <script src="results.js"></script>
+<script src="featured.js"></script>
 <script src="app.js"></script>
 <script src="pilot.js"></script>
 </body>

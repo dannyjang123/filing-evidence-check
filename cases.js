@@ -29,6 +29,13 @@ window.FEC_CASES = [
         note: "Not the answer. $79,606 million is a real figure from the same table in the same filing, but it covers nine months, not the three months the question asks about."
       }
     ],
+    table: {
+      caption: "Revenue by specialized markets (in millions), Form 10-Q page 23",
+      columns: ["3 mo. ended Oct 27, 2024", "3 mo. ended Oct 29, 2023", "9 mo. ended Oct 27, 2024", "9 mo. ended Oct 29, 2023"],
+      row: "Data Center",
+      values: ["30,771", "14,514", "79,606", "29,121"],
+      optionColumns: [0, 2]
+    },
     answer: "$30.771 billion, for the three months ended October 27, 2024.",
     distractorNote: "The other figure, $79,606 million, is real and comes from the same table, but it covers the nine months ended October 27, 2024.",
     takeaway: "Both numbers sit side by side in the same filing, on the same page, in the same row. An answer that cites the right document can still pick the wrong column."
