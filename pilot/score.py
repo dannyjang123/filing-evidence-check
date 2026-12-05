@@ -106,6 +106,7 @@ def main(path):
 
     first = scored[0]
     res = {"model": sorted({s["model_served"] for s in scored}), "provider": first["provider"],
+           "cli_version": first.get("cli_version"),
            "settings": first["settings"], "run_date": min(s["run_at"] for s in scored)[:10],
            "runs_file": os.path.relpath(path, ROOT), "scored_file": os.path.relpath(out, ROOT),
            "summary_csv": os.path.relpath(summ_path, ROOT),

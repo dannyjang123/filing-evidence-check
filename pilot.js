@@ -11,9 +11,15 @@
   // ---------- status + summary ----------
   var aw = document.getElementById('await');
   if (R && aw) {
+    var st = R.settings || {};
+    var controlled = typeof st.temperature === 'number';
+    var how = controlled
+      ? 'temperature ' + st.temperature + ', ' + st.max_tokens + ' max output tokens'
+      : 'temperature and output-token cap not settable in the CLI, so uncontrolled';
     aw.innerHTML = '<span class="label done-label">Measured: 12-case pilot</span><p>One model, ' + esc(R.model.join(', ')) +
-      ', run on ' + esc(R.run_date) + ' with ' + esc('temperature ' + R.settings.temperature + ', ' + R.settings.max_tokens + ' max output tokens') +
-      '. All 36 prompts were sent as separate requests and each returned one response. These are raw counts from 12 cases, not a benchmark.</p>';
+      (R.provider ? ', run through the ' + esc(R.provider) + (R.cli_version ? ' ' + esc(R.cli_version) : '') : '') +
+      ' on ' + esc(R.run_date) + ' (' + esc(how) + '). All 36 prompts were sent as separate fresh sessions and each returned one response. ' +
+      'These are raw counts from 12 cases, not a benchmark.</p>';
   }
   var sum = '<div class="tw"><table class="sum"><thead><tr><th>Condition</th><th class="n">Accurate</th><th class="n">Citation supports answer</th><th class="n">Cited the competing excerpt</th></tr></thead><tbody>';
   runs.forEach(function (name, i) {

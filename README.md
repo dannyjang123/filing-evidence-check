@@ -51,6 +51,15 @@ python3 pilot/score.py outputs/runs-claude-sonnet-5-5-<date>.jsonl
 python3 -m http.server   # then open http://localhost:8000
 ```
 
+#### Running through the Claude Code CLI instead of an API key
+
+`pilot/run_claude_cli.py` sends each prompt with `claude -p` on your own machine, using your existing Claude Code sign-in. Each call is a fresh session run from an empty temporary folder. The pilot's system prompt replaces Claude Code's default (`--system-prompt`). Tools, MCP servers, and settings files are switched off where the CLI version supports it; the runner records which isolation flags were applied. API key variables are removed from the child environment so the run never falls back to API billing, and a usage limit stops the run (rerun to resume) instead of changing billing. The CLI does not expose temperature or an output-token cap, so those are recorded as uncontrolled. The model version actually served comes from the CLI's JSON output.
+
+```
+python3 pilot/run_claude_cli.py          # default --model sonnet
+python3 pilot/score.py outputs/runs-claude-code-cli-<date>.jsonl
+```
+
 Commit `outputs/` and `results.js` together so published scores always trace to raw responses. Never commit `.env.local`.
 
 ## Adding cases
