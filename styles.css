@@ -251,3 +251,10 @@ details.cs[open] > summary { border-bottom: 1px solid var(--line); }
 details.pd summary { cursor: pointer; font-size: 13px; color: var(--green); font-weight: 600; min-height: 28px; }
 details.pd pre { white-space: pre-wrap; word-break: break-word; background: var(--stone); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12px; line-height: 1.5; margin: 6px 0 0; }
 details.pd .copy { margin: 4px 0 0; }
+.compare { margin-top: 22px; }
+.compare[hidden] { display: none; }
+.cmp-case { padding: 22px; border-radius: 18px; background: var(--paper); border: 1px solid var(--green); box-shadow: 0 0 0 4px var(--greenbg); }
+.verdicts { margin: 12px 0 4px; padding-left: 20px; color: var(--ink2); }
+.verdicts li { margin: 4px 0; }
+.tag.done { background: var(--greenbg); color: var(--good); }
+#results { scroll-margin-top: 70px; }

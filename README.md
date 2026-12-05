@@ -60,6 +60,17 @@ python3 pilot/run_claude_cli.py          # default --model sonnet
 python3 pilot/score.py outputs/runs-claude-code-cli-<date>.jsonl
 ```
 
+#### Running by hand in fresh chats
+
+If no API or CLI access is available, paste each prompt (exactly as the site's Copy button gives it: `System: ...` followed by the prompt) into a brand-new chat, one chat per prompt, all on the same model. Record the raw answers in a small JSON file (format in `pilot/record_manual.py`), then:
+
+```
+python3 pilot/record_manual.py manual.json
+python3 pilot/score.py outputs/runs-manual-<date>.jsonl --allow-partial
+```
+
+`--allow-partial` publishes only the cases that have all three runs and marks the rest pending. In a chat, the system instruction sits at the top of the message and temperature and output length are uncontrolled; both are recorded with every response.
+
 Commit `outputs/` and `results.js` together so published scores always trace to raw responses. Never commit `.env.local`.
 
 ## Adding cases

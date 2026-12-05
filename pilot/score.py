@@ -64,13 +64,21 @@ def score_row(r):
             "accurate": accurate, "citation_supported": supported, "number_in_cited_excerpt": in_cited}
 
 
-def main(path):
+def main(path, allow_partial=False):
     rows = [json.loads(l) for l in open(path)]
     keys = {(r["case_id"], r["run"]) for r in rows}
     prompts = [json.loads(l) for l in open(os.path.join(ROOT, "data", "prompts.jsonl"))]
+    all_cases = list(dict.fromkeys(p["case_id"] for p in prompts))
+    scored_cases = [c for c in all_cases if any(k[0] == c for k in keys)]
+    if allow_partial:
+        prompts = [p for p in prompts if p["case_id"] in scored_cases]
     want = {(p["case_id"], p["run"]) for p in prompts}
     if keys != want or len(rows) != len(want):
-        sys.exit(f"Runs file does not have exactly one response per prompt ({len(rows)} rows, {len(want)} prompts)")
+        sys.exit(f"Runs file does not have exactly one response per prompt ({len(rows)} rows, {len(want)} prompts; "
+                 "with --allow-partial every scored case still needs all three runs)")
+    for r in rows:
+        if not (r.get("raw_answer") or "").strip():
+            sys.exit(f"Empty response for {r['case_id']} run {r['run']}")
     order = {(p["case_id"], p["run"]): i for i, p in enumerate(prompts)}
     rows.sort(key=lambda r: order[(r["case_id"], r["run"])])
     scored = [{**r, **score_row(r)} for r in rows]
@@ -111,7 +119,9 @@ def main(path):
            "runs_file": os.path.relpath(path, ROOT), "scored_file": os.path.relpath(out, ROOT),
            "summary_csv": os.path.relpath(summ_path, ROOT),
            "summary": summary, "changes": changes,
-           "cases": [{k: s[k] for k in ("case_id", "run", "parsed_answer", "cited_id", "cited_role", "accurate",
+           "scope": "full" if len(scored_cases) == len(all_cases) else ("one-case" if len(scored_cases) == 1 else "partial"),
+           "cases_scored": scored_cases, "cases_pending": [c for c in all_cases if c not in scored_cases],
+           "cases": [{k: s[k] for k in ("case_id", "run", "parsed_answer", "parsed_number", "cited_id", "cited_role", "accurate",
                                         "citation_supported", "number_in_cited_excerpt", "raw_answer")} for s in scored]}
     with open(os.path.join(ROOT, "results.js"), "w") as f:
         f.write("window.FEC_RESULTS = " + json.dumps(res, indent=1) + ";\n")
@@ -121,4 +131,4 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], allow_partial="--allow-partial" in sys.argv[2:])

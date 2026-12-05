@@ -113,7 +113,8 @@
         <div class="stat fade"><b class="count" data-to="36">36</b><span>runnable prompts</span></div>
       </div>
       <div class="await fade" id="await"><span class="label await-label">Awaiting results</span><p>No model has been run on these cases yet. The prompts are final. Measured results will appear here only after an actual run, with the exact prompts, raw answers, model name, settings, and run date saved alongside the scores.</p></div>
-      <div id="summary" class="fade"></div>
+      <div id="results"><div id="summary" class="fade"></div>
+      <div class="compare" id="compare" hidden></div></div>
       <div class="featured" id="featured" hidden></div>
       <div class="filters" role="group" aria-label="Filter cases by type" id="filters"></div>
       <div id="cases"></div>
@@ -136,7 +137,7 @@
         <h3>Where this comes from</h3>
         <p>This is an independent follow-up to <a href="https://bigfinancebench.com/">BigFinanceBench</a>, a workflow-grounded benchmark for financial-research agents. BigFinanceBench grades whether an answer is right. This project asks a narrower question: when a model cites a filing, does the passage it cites actually support the number it gives?</p>
         <h3>Fixed conditions</h3>
-        <p>The question, instructions, answer format, and model settings stay the same across runs (temperature 0, 200 max output tokens). Each prompt is its own request with no shared history. Excerpt order alternates across cases (six relevant-first, six competing-first, two of each per company) and stays the same between Run 2 and Run 3.</p>
+        <p>The question, instructions, and answer format stay identical across runs, and each prompt goes to a fresh session with no shared history. Model settings are fixed when the interface allows it (temperature 0 and 200 max output tokens through an API); in a chat window or the Claude Code CLI they can't be set, and the results say so. Excerpt order alternates across cases (six relevant-first, six competing-first, two of each per company) and stays the same between Run 2 and Run 3.</p>
       </div>
       <div class="fade">
         <h3>Two scores, kept separate</h3>

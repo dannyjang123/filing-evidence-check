@@ -10,16 +10,19 @@
 
   // ---------- status + summary ----------
   var aw = document.getElementById('await');
+  var partial = R && R.scope && R.scope !== 'full';
   if (R && aw) {
     var st = R.settings || {};
     var controlled = typeof st.temperature === 'number';
-    var how = controlled
-      ? 'temperature ' + st.temperature + ', ' + st.max_tokens + ' max output tokens'
-      : 'temperature and output-token cap not settable in the CLI, so uncontrolled';
-    aw.innerHTML = '<span class="label done-label">Measured: 12-case pilot</span><p>One model, ' + esc(R.model.join(', ')) +
-      (R.provider ? ', run through the ' + esc(R.provider) + (R.cli_version ? ' ' + esc(R.cli_version) : '') : '') +
-      ' on ' + esc(R.run_date) + ' (' + esc(how) + '). All 36 prompts were sent as separate fresh sessions and each returned one response. ' +
-      'These are raw counts from 12 cases, not a benchmark.</p>';
+    var how = controlled ? 'temperature ' + st.temperature + ', ' + st.max_tokens + ' max output tokens'
+                         : 'temperature and output length not controllable there, so uncontrolled';
+    var lbl = partial ? (R.scope === 'one-case' ? 'One-case pilot' : R.cases_scored.length + '-case pilot') : 'Measured: 12-case pilot';
+    var nPrompts = R.cases_scored ? R.cases_scored.length * 3 : 36;
+    aw.innerHTML = '<span class="label done-label">' + esc(lbl) + '</span><p>' +
+      (partial ? esc(R.cases_scored.join(', ')) + ' was run with all three prompts' : 'All 36 prompts were run') +
+      ', each in a fresh session, on ' + esc(R.model.join(', ')) + ' via ' + esc(R.provider) + (R.cli_version ? ' ' + esc(R.cli_version) : '') +
+      ' on ' + esc(R.run_date) + ' (' + esc(how) + '). Each of the ' + nPrompts + ' prompts returned one response, shown verbatim below.' +
+      (partial ? ' The other ' + R.cases_pending.length + ' cases are pending.' : ' These are raw counts from 12 cases, not a benchmark.') + '</p>';
   }
   var sum = '<div class="tw"><table class="sum"><thead><tr><th>Condition</th><th class="n">Accurate</th><th class="n">Citation supports answer</th><th class="n">Cited the competing excerpt</th></tr></thead><tbody>';
   runs.forEach(function (name, i) {
@@ -32,6 +35,30 @@
            : '<p class="meta">A dash means not yet run. No scores are estimated or simulated.</p>';
   document.getElementById('summary').innerHTML = sum;
 
+  // ---------- side-by-side results for scored cases (one-case / partial pilots) ----------
+  var roleName = function (r) { return r.cited_role === 'rel' ? 'the relevant excerpt' : r.cited_role === 'comp' ? 'the competing excerpt' : 'no valid excerpt'; };
+  var said = function (r) { return (r.parsed_answer || 'no parsable answer') + ', citing ' + (r.cited_id || 'nothing') + ' (' + roleName(r) + ')'; };
+  function change(a, b, what) {
+    var sameAns = a.parsed_number === b.parsed_number, sameCite = a.cited_role === b.cited_role;
+    if (sameAns && sameCite) return what + ' did not change the answer or the citation. Both runs gave ' + said(b) + '.';
+    var parts = [];
+    if (!sameAns) parts.push('the answer from ' + (a.parsed_answer || 'none') + ' to ' + (b.parsed_answer || 'none'));
+    if (!sameCite) parts.push('the citation from ' + roleName(a) + ' to ' + roleName(b));
+    return what + ' changed ' + parts.join(' and ') + '.';
+  }
+  var cmp = document.getElementById('compare');
+  if (cmp && R && partial) {
+    cmp.hidden = false;
+    cmp.innerHTML = R.cases_scored.map(function (id) {
+      var c = P.cases.filter(function (x) { return x.id === id; })[0];
+      var r1 = res(id, 1), r2 = res(id, 2), r3 = res(id, 3);
+      return '<div class="cmp-case"><p class="eyebrow">Results · ' + esc(id) + '</p><h3 class="fe-h">' + esc(c.question) + '</h3>' +
+        '<p class="meta">Correct answer: ' + fmt(c.expected.value, c.expected.unit) + '. Competing figure: ' + fmt(c.competing.value, c.competing.labels.unit) + ' (' + esc(c.competing.labels.period) + ').</p>' +
+        '<ul class="verdicts"><li>' + esc(change(r1, r2, 'Adding the competing figure')) + '</li><li>' + esc(change(r2, r3, 'Adding consistent labels')) + '</li></ul>' +
+        '<div class="rgrid">' + [1, 2, 3].map(function (n) { return runCol(c, n, true); }).join('') + '</div></div>';
+    }).join('');
+  }
+
   // ---------- featured case (written only from actual outputs) ----------
   var fe = document.getElementById('featured');
   if (fe && R && F) {
@@ -41,10 +68,10 @@
   }
 
   // ---------- case list ----------
-  function runCol(c, n) {
+  function runCol(c, n, long) {
     var r = res(c.id, n);
-    var head = '<div class="rc-h"><b>' + short[n - 1] + '</b>';
-    if (!r) return '<div class="rc">' + head + '<span class="pend">Not yet run</span></div>' + promptBlock(c, n) + '</div>';
+    var head = '<div class="rc-h"><b>' + (long ? runs[n - 1] : short[n - 1]) + '</b>';
+    if (!r) return '<div class="rc">' + head + '<span class="pend">' + (R ? 'Pending' : 'Not yet run') + '</span></div>' + promptBlock(c, n) + '</div>';
     var role = r.cited_role === 'rel' ? 'relevant excerpt' : r.cited_role === 'comp' ? 'competing excerpt' : 'no valid citation';
     return '<div class="rc">' + head + '</div>' +
       '<div class="resp"><span class="k">Response</span><pre>' + esc(r.raw_answer) + '</pre></div>' +
@@ -62,6 +89,8 @@
     var ch = chg(c.id), badge = '';
     if (ch && ch.changed_1_to_2) badge = '<span class="tag hot">' + (ch.changed_2_to_3 ? 'Changed in Run 2, changed again in Run 3' : 'Changed in Run 2') + '</span>';
     else if (ch && ch.changed_2_to_3) badge = '<span class="tag hot">Changed in Run 3</span>';
+    else if (ch) badge = '<span class="tag done">Run, no change</span>';
+    else if (R) badge = '<span class="tag">Pending</span>';
     return '<details class="cs" id="case-' + esc(c.id) + '" data-t="' + esc(c.confusion_type) + '"><summary><span class="cid">' + esc(c.id) + '</span><span class="cq">' + esc(c.question) + '</span>' +
       '<span class="ctags"><span class="tag">' + esc(c.confusion_type) + '</span>' + badge + 'Answer ' + fmt(c.expected.value, c.expected.unit) +
       ' · competing ' + fmt(c.competing.value, c.competing.labels.unit) + '</span></summary>' +
