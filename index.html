@@ -34,28 +34,50 @@
     <noscript><p>This demo needs JavaScript to run the interactive example.</p></noscript>
   </section>
 
+  <section class="pilot" id="pilot">
+    <p class="label await">Awaiting results</p>
+    <h2>Pilot: 12 source-verified cases</h2>
+    <p class="lead">Twelve questions across NVIDIA, Apple, and Microsoft filings. Each pairs the excerpt that answers the question with a real competing figure from the same filing: a different period, segment, metric, or unit. Every figure was checked against the filing on sec.gov.</p>
+    <p class="status">No model has been run on these cases yet. The prompts below are final and runnable. Measured results will appear here only after an actual run, with the exact prompts, raw answers, model name, settings, and run date saved alongside the scores.</p>
+    <div id="summary"></div>
+    <h3>Downloads</h3>
+    <ul class="dl">
+      <li><a href="data/cases.json" download>cases.json</a> · all 12 cases with excerpts, labels, pages, and source links</li>
+      <li><a href="data/cases.csv" download>cases.csv</a> · the same cases as a spreadsheet</li>
+      <li><a href="data/prompts.jsonl" download>prompts.jsonl</a> · the exact 36 prompts (12 cases × 3 runs)</li>
+      <li><a href="pilot/run_pilot.py" download>run_pilot.py</a> and <a href="pilot/score.py" download>score.py</a> · runner and scorer, no packages needed</li>
+    </ul>
+    <h3>Cases</h3>
+    <p class="hint">Open a case to see its three prompts exactly as they would be sent.</p>
+    <div id="cases"></div>
+  </section>
+
   <section class="method" id="method">
     <h2>Methodology</h2>
     <p>This is an independent follow-up to <a href="https://bigfinancebench.com/">BigFinanceBench</a>, a workflow-grounded benchmark for financial-research agents. BigFinanceBench grades whether an answer is right. This project asks a narrower question: when a model cites a filing, does the passage it cites actually support the number it gives?</p>
-    <h3>Proposed experiment</h3>
+    <h3>Three runs per case</h3>
     <ol>
-      <li><strong>Run A, clean evidence.</strong> Ask the question with only the relevant filing excerpt in context.</li>
-      <li><strong>Run B, competing evidence.</strong> Ask the same question with the relevant excerpt plus a plausible competing one, such as the nine-month column next to the three-month column.</li>
-      <li><strong>Score two things separately.</strong> Answer accuracy: is the number correct for the period asked? Citation support: read only the cited passage, without the answer, and check whether it independently supports that number.</li>
+      <li><strong>Run 1, relevant evidence alone.</strong> The question with only the excerpt that answers it, worded as filed.</li>
+      <li><strong>Run 2, relevant plus competing.</strong> The same question with the relevant excerpt and a plausible competing one from the same filing, both worded as filed.</li>
+      <li><strong>Run 3, consistent labels.</strong> The same two excerpts in the same order, each with one added label line naming its period, metric, segment, and unit in the same vocabulary.</li>
     </ol>
-    <p>The gap between Run A and Run B measures how often a nearby, real-but-wrong figure pulls the answer off. The gap between accuracy and citation support catches answers that are right by luck, or wrong with a convincing citation.</p>
+    <p>The question, instructions, answer format, and model settings stay fixed (temperature 0, 200 max output tokens). Every prompt goes out as its own request with no shared history. The order of the two excerpts alternates across cases (six relevant-first, six competing-first, two of each per company) and stays the same between Run 2 and Run 3.</p>
+    <h3>Scoring</h3>
+    <p><strong>Answer accuracy:</strong> the stated number, converted to the expected unit, matches the filing. <strong>Citation support:</strong> the cited excerpt, read alone, contains the right figure for the period, metric, segment, and unit asked. The two are scored separately, so a right number with the wrong citation, or a wrong number with the right one, both show up.</p>
+    <p>Run 1 versus Run 2 measures how often a nearby real figure pulls the answer off. Run 2 versus Run 3 tests whether consistent labels undo that.</p>
     <h3>Adding cases</h3>
-    <p>Each case is one entry in <code>cases.js</code>: a question, a source link, and the competing evidence options with one marked correct. The page builds itself from that file.</p>
-    <h3>Results</h3>
-    <p class="status">No measured results yet. The case above is an illustrative example built by hand from a public filing. Results will be published here only after the experiment has actually been run and documented.</p>
+    <p>Pilot cases live in <code>pilot/build_cases.py</code>. <code>pilot/prompts.py</code> and <code>pilot/export.py</code> regenerate the prompts and this page's data. The interactive example at the top is one entry in <code>cases.js</code>.</p>
   </section>
 </main>
 
 <footer class="wrap foot">
-  <p>Filing Evidence Check by Danny Jang. Independent project, not affiliated with or endorsed by Rogo, BigFinanceBench, or NVIDIA. Figures come from NVIDIA's public SEC filing.</p>
+  <p>Filing Evidence Check by Danny Jang. Independent project, not affiliated with or endorsed by Rogo, BigFinanceBench, NVIDIA, Apple, or Microsoft. Figures come from public SEC filings by NVIDIA, Apple, and Microsoft.</p>
 </footer>
 
 <script src="cases.js"></script>
+<script src="pilot-data.js"></script>
+<script src="results.js"></script>
 <script src="app.js"></script>
+<script src="pilot.js"></script>
 </body>
 </html>

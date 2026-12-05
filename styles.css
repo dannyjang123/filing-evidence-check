@@ -79,3 +79,33 @@ code { font-size: 14px; background: var(--panel); padding: 1px 5px; border-radiu
 
 .foot { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 16px; padding-bottom: 32px; font-size: 13.5px; color: var(--soft); }
 @media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
+
+.pilot { border-top: 1px solid var(--line); padding: 28px 0 12px; }
+.pilot h2 { margin: 0 0 10px; font-size: 24px; }
+.pilot h3 { margin: 24px 0 8px; font-size: 17px; }
+.lead { margin: 0 0 12px; max-width: 66ch; }
+.label.await { background: #fff6e0; border-color: #f0d9a0; color: #7a5600; }
+.dl { padding-left: 20px; margin: 0; }
+.dl li { margin: 6px 0; }
+.sum { width: 100%; border-collapse: collapse; margin: 14px 0 4px; font-size: 15px; }
+.sum th, .sum td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.sum th { font-size: 13px; color: var(--soft); font-weight: 600; }
+.sum td.n, .sum th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meta { font-size: 13.5px; color: var(--soft); margin: 4px 0 0; }
+details.cs { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; background: var(--bg); }
+details.cs > summary { cursor: pointer; padding: 12px 14px; list-style: none; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; }
+details.cs > summary::-webkit-details-marker { display: none; }
+details.cs[open] > summary { border-bottom: 1px solid var(--line); }
+.cid { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.cq { font-weight: 500; }
+.ctags { grid-column: 2; font-size: 13.5px; color: var(--soft); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); margin-right: 6px; }
+.cbody { padding: 12px 14px 14px; }
+.cbody p { margin: 0 0 8px; font-size: 14.5px; }
+.prompt { margin: 10px 0 0; }
+.prompt b { font-size: 14px; }
+.prompt pre { white-space: pre-wrap; word-break: break-word; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 13px; line-height: 1.45; margin: 6px 0 0; }
+.copy { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); margin-left: 8px; }
+.res { font-size: 13.5px; }
+.tw { overflow-x: auto; }
+@media (max-width: 560px) { .sum { font-size: 13px; } .sum th, .sum td { padding: 7px 4px; } .sum th { font-size: 12px; } }

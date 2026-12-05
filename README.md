@@ -15,17 +15,44 @@ One illustrative case from NVIDIA's Form 10-Q for the quarter ended October 27, 
 
 Source: https://www.sec.gov/Archives/edgar/data/1045810/000104581024000316/nvda-20241027.htm
 
-## Proposed experiment
+## Pilot (awaiting results)
 
-1. Run A: ask the question with only the relevant filing excerpt.
-2. Run B: ask the same question with the relevant excerpt and a plausible competing excerpt.
-3. Score answer accuracy and citation support (does the cited passage alone support the answer) separately.
+Twelve source-verified cases across NVIDIA (10-Q, quarter ended Oct 27, 2024), Apple (10-K, fiscal 2024), and Microsoft (10-Q, quarter ended Sep 30, 2024). Each case pairs the excerpt that answers the question with a real competing figure from the same filing: a different period, segment, metric, or unit.
 
-No measured results are published yet. Results will be added only from an executed, documented experiment.
+Three runs per case:
+
+1. Relevant excerpt alone, as filed.
+2. Relevant plus competing excerpt, as filed.
+3. The same two excerpts in the same order, each with a label line giving period, metric, segment, and unit in consistent vocabulary.
+
+Question, instructions, and settings (temperature 0, 200 max tokens) are fixed. Each prompt is a separate request. Excerpt order alternates across cases and is the same in runs 2 and 3.
+
+Scores: answer accuracy and citation support (the cited excerpt alone contains the right figure) are recorded separately.
+
+**No model runs have been executed yet. No results are published.**
+
+### Files
+
+- `pilot/build_cases.py` → `data/cases.json` (source of truth; every figure checked on sec.gov, with page numbers)
+- `pilot/prompts.py` → `data/prompts.jsonl` (the exact 36 prompts)
+- `pilot/export.py` → `pilot-data.js` and `data/cases.csv`
+- `pilot/run_pilot.py` executes all prompts against one model and saves exact prompts, raw answers, model, settings, and timestamps to `outputs/`
+- `pilot/score.py` scores a runs file and writes `results.js`, which the site displays
+
+### Running it
+
+```
+python3 pilot/build_cases.py && python3 pilot/prompts.py && python3 pilot/export.py
+export OPENAI_API_KEY=...   # or ANTHROPIC_API_KEY with --provider anthropic
+python3 pilot/run_pilot.py --provider openai --model <model-name>
+python3 pilot/score.py outputs/runs-<model-name>-<date>.jsonl
+```
+
+Commit `outputs/` and `results.js` together so the published scores always trace to raw outputs.
 
 ## Adding cases
 
-Edit `cases.js`. Each case is one object with a question, source, options (one marked `correct: true`), answer text, and a takeaway.
+Pilot cases: add an entry in `pilot/build_cases.py`, then rerun the three build scripts. The interactive example at the top of the page is in `cases.js`.
 
 ## Running locally
 
