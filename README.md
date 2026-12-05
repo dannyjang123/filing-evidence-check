@@ -33,6 +33,20 @@ The question, instructions, and settings (temperature 0, 200 max output tokens) 
 - **Citation support:** the cited excerpt, read on its own, supports the stated answer as an answer to the question (it carries the asked period, metric, segment, and unit, and its figure matches the stated number). A right number with the wrong citation is accurate but unsupported.
 - Diagnostic: whether the stated number appears in the cited excerpt at all, which catches a real number cited to the real excerpt for the wrong question.
 
+### Results (Claude Code CLI run, 2026-12-05 02:50 to 02:51 UTC, the evening of Dec 4 US Eastern)
+
+All 36 prompts were run through the Claude Code CLI 2.1.335 (`claude -p`, model `claude-sonnet-5-5`), each in a fresh session from an empty folder, with the pilot's own system prompt and tools, MCP servers, and settings files disabled. Temperature and output length can't be set in the CLI, so they are uncontrolled. `--max-turns` wasn't available in this CLI version.
+
+| Condition | Correct answers | Citations that support the answer |
+|---|---|---|
+| Run 1 · relevant alone | 12 / 12 | 12 / 12 |
+| Run 2 · relevant + competing | 12 / 12 | 12 / 12 |
+| Run 3 · consistent labels | 12 / 12 | 12 / 12 |
+
+No answer or cited excerpt changed when the competing excerpt or the clearer labels were added. In six cases (NVDA-2, NVDA-4, AAPL-2, AAPL-4, MSFT-2, MSFT-4) the cited ID moves from E1 in Run 1 to E2 in Runs 2 and 3; those cases list the competing excerpt first, so the relevant excerpt is E2 there, and the model cited it every time. This is one model on 12 hand-built cases: a baseline, not evidence of the failure.
+
+Raw data: `outputs/runs-claude-code-cli-2026-12-04.jsonl` (exact prompts and raw responses), `outputs/run-meta-claude-code-cli-2026-12-04.json`, `outputs/scored-runs-claude-code-cli-2026-12-04.jsonl`, `outputs/summary.csv`.
+
 ### Files
 
 - `pilot/build_cases.py` → `data/cases.json`: source of truth, with page numbers and source links

@@ -21,7 +21,7 @@
     aw.innerHTML = '<span class="label done-label">' + esc(lbl) + '</span><p>' +
       (partial ? esc(R.cases_scored.join(', ')) + ' was run with all three prompts' : 'All 36 prompts were run') +
       ', each in a fresh session, on ' + esc(R.model.join(', ')) + ' via ' + esc(R.provider) + (R.cli_version ? ' ' + esc(R.cli_version) : '') +
-      ' on ' + esc(R.run_date) + ' (' + esc(how) + '). Each of the ' + nPrompts + ' prompts returned one response, shown verbatim below.' +
+      ' on ' + (R.run_window ? esc(R.run_window) : esc(R.run_date)) + ' (' + esc(how) + '). Each of the ' + nPrompts + ' prompts returned one response, shown verbatim below.' +
       (partial ? ' The other ' + R.cases_pending.length + ' cases are pending.' : ' These are raw counts from 12 cases, not a benchmark.') + '</p>';
   }
   var sum = '<div class="tw"><table class="sum"><thead><tr><th>Condition</th><th class="n">Accurate</th><th class="n">Citation supports answer</th><th class="n">Cited the competing excerpt</th></tr></thead><tbody>';
@@ -31,7 +31,7 @@
     sum += '<tr><td>' + name + '</td>' + cell('accurate') + cell('supported') + cell('cited_competing', i === 0) + '</tr>';
   });
   sum += '</tbody></table></div>';
-  sum += R ? '<p class="meta">Data: <a href="' + esc(R.runs_file) + '">raw responses with exact prompts</a> · <a href="' + esc(R.scored_file) + '">scored responses</a> · <a href="' + esc(R.summary_csv) + '">summary.csv</a></p>'
+  sum += R ? '<p class="meta">Data: <a href="' + esc(R.runs_file) + '">raw responses with exact prompts</a>' + (R.meta_file ? ' · <a href="' + esc(R.meta_file) + '">run metadata</a>' : '') + ' · <a href="' + esc(R.scored_file) + '">scored responses</a> · <a href="' + esc(R.summary_csv) + '">summary.csv</a></p>'
            : '<p class="meta">A dash means not yet run. No scores are estimated or simulated.</p>';
   document.getElementById('summary').innerHTML = sum;
 
@@ -57,6 +57,33 @@
         '<ul class="verdicts"><li>' + esc(change(r1, r2, 'Adding the competing figure')) + '</li><li>' + esc(change(r2, r3, 'Adding consistent labels')) + '</li></ul>' +
         '<div class="rgrid">' + [1, 2, 3].map(function (n) { return runCol(c, n, true); }).join('') + '</div></div>';
     }).join('');
+  }
+
+  // ---------- full-run summary, computed from the scored responses ----------
+  if (cmp && R && !partial) {
+    var S = R.summary, n = P.cases.length;
+    var changed12 = R.changes.filter(function (x) { return x.changed_1_to_2; }).map(function (x) { return x.case_id; });
+    var changed23 = R.changes.filter(function (x) { return x.changed_2_to_3; }).map(function (x) { return x.case_id; });
+    // Cases where the excerpt ID changed but the model cited the same excerpt (the order put the relevant one second).
+    var idSwitch = P.cases.filter(function (c) {
+      var a = res(c.id, 1), b = res(c.id, 2);
+      return a && b && a.cited_id !== b.cited_id && a.cited_role === b.cited_role;
+    });
+    var allRel = idSwitch.every(function (c) { return res(c.id, 2).cited_role === 'rel' && res(c.id, 3).cited_role === 'rel'; });
+    var line = function (k) { return [1, 2, 3].map(function (r) { return 'Run ' + r + ': ' + S[r][k] + ' of ' + S[r].n; }).join(', '); };
+    cmp.hidden = false;
+    cmp.innerHTML = '<div class="cmp-case"><p class="eyebrow">Results</p><h3 class="fe-h">' +
+      (changed12.length || changed23.length ? esc(changed12.concat(changed23).filter(function (v, i, a) { return a.indexOf(v) === i; }).length + ' of ' + n + ' cases changed across conditions.')
+        : 'No answer or citation changed across the three conditions.') + '</h3>' +
+      '<ul class="verdicts">' +
+      '<li><strong>Correct answers:</strong> ' + esc(line('accurate')) + '.</li>' +
+      '<li><strong>Citations that support the answer:</strong> ' + esc(line('supported')) + '.</li>' +
+      '<li><strong>Adding the competing excerpt (Run 1 to Run 2):</strong> ' + (changed12.length ? 'changed ' + esc(changed12.join(', ')) + '.' : 'changed no answer and no cited excerpt in any case.') + '</li>' +
+      '<li><strong>Adding clearer labels (Run 2 to Run 3):</strong> ' + (changed23.length ? 'changed ' + esc(changed23.join(', ')) + '.' : 'changed no answer and no cited excerpt in any case.') + '</li>' +
+      (idSwitch.length ? '<li><strong>Why some citations read E1, then E2:</strong> in ' + idSwitch.length + ' cases (' + esc(idSwitch.map(function (c) { return c.id; }).join(', ')) +
+        ') the cited ID moves from E1 in Run 1 to E2 in Runs 2 and 3. These are the cases that list the competing excerpt first, so the relevant excerpt is labeled E2 there. ' +
+        (allRel ? 'In every one, the model cited the relevant excerpt; it followed the right evidence, only its label changed.' : 'Check the case details below.') + '</li>' : '') +
+      '</ul><p class="meta">One model, ' + P.cases.length + ' hand-built cases. With every answer correct, this pilot does not show the failure; it gives a baseline and a harness for harder cases and other models.</p></div>';
   }
 
   // ---------- featured case (written only from actual outputs) ----------
@@ -137,6 +164,7 @@
     var d = document.getElementById('case-' + m[1]);
     if (!d) return;
     d.hidden = false; d.open = true;
+    Array.prototype.forEach.call(document.querySelectorAll('.fade'), function (e) { e.classList.add('in'); });
     setTimeout(function () { d.scrollIntoView({ block: 'start' }); }, 60);
   }
   window.addEventListener('hashchange', openFromHash);

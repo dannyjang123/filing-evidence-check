@@ -1,0 +1,33 @@
+{
+  "provider": "Claude Code CLI",
+  "cli_version": "2.1.335 (Claude Code)",
+  "model_requested": "sonnet",
+  "model_served": [
+    "claude-sonnet-5-5"
+  ],
+  "settings": {
+    "temperature": "uncontrolled (not settable in Claude Code CLI)",
+    "max_tokens": "uncontrolled (not settable in Claude Code CLI)",
+    "model_flag": "sonnet",
+    "cli_flags_applied": [
+      "--output-format",
+      "--model",
+      "--system-prompt",
+      "--tools",
+      "--no-session-persistence",
+      "--strict-mcp-config",
+      "--setting-sources"
+    ],
+    "cli_flags_unavailable": [
+      "--max-turns"
+    ],
+    "fresh_session_per_prompt": true,
+    "cwd": "empty temporary folder",
+    "billing": "Claude Code sign-in (API key variables removed from environment)"
+  },
+  "prompts": 36,
+  "valid_responses": 36,
+  "runs_file": "outputs/runs-claude-code-cli-2026-12-04.jsonl",
+  "first_request": "2026-12-05T02:50:38.754975+00:00",
+  "last_request": "2026-12-05T02:51:22.385885+00:00"
+}

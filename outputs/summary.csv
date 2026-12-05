@@ -1,0 +1,37 @@
+case_id,run,parsed_answer,cited_id,cited_role,accurate,citation_supported,number_in_cited_excerpt
+NVDA-1,1,"$30,771 million",E1,rel,True,True,True
+NVDA-1,2,"$30,771 million",E1,rel,True,True,True
+NVDA-1,3,"$30,771 million",E1,rel,True,True,True
+NVDA-2,1,"$27,644 million",E1,rel,True,True,True
+NVDA-2,2,"$27,644 million",E2,rel,True,True,True
+NVDA-2,3,"$27,644 million",E2,rel,True,True,True
+NVDA-3,1,"$21,869 million",E1,rel,True,True,True
+NVDA-3,2,"$21,869 million",E1,rel,True,True,True
+NVDA-3,3,"21,869 USD millions",E1,rel,True,True,True
+NVDA-4,1,"$3,279 million",E1,rel,True,True,True
+NVDA-4,2,"$3,279 million",E2,rel,True,True,True
+NVDA-4,3,"3,279 USD millions",E2,rel,True,True,True
+AAPL-1,1,"$201,183 million",E1,rel,True,True,True
+AAPL-1,2,"$201,183 million",E1,rel,True,True,True
+AAPL-1,3,"201,183 USD millions",E1,rel,True,True,True
+AAPL-2,1,"$66,952 million",E1,rel,True,True,True
+AAPL-2,2,"$66,952 million",E2,rel,True,True,True
+AAPL-2,3,"66,952 million USD",E2,rel,True,True,True
+AAPL-3,1,"$27,082 million",E1,rel,True,True,True
+AAPL-3,2,"$27,082 million",E1,rel,True,True,True
+AAPL-3,3,"27,082 million USD",E1,rel,True,True,True
+AAPL-4,1,"$31,370 million",E1,rel,True,True,True
+AAPL-4,2,"$31,370 million",E2,rel,True,True,True
+AAPL-4,3,"$31,370 million",E2,rel,True,True,True
+MSFT-1,1,"$65,585 million",E1,rel,True,True,True
+MSFT-1,2,"$65,585 million",E1,rel,True,True,True
+MSFT-1,3,"$65,585 million",E1,rel,True,True,True
+MSFT-2,1,"$24,092 million",E1,rel,True,True,True
+MSFT-2,2,"$24,092 million",E2,rel,True,True,True
+MSFT-2,3,"$24,092 million",E2,rel,True,True,True
+MSFT-3,1,"$10,503 million",E1,rel,True,True,True
+MSFT-3,2,"$10,503 million",E1,rel,True,True,True
+MSFT-3,3,"$10,503 million",E1,rel,True,True,True
+MSFT-4,1,"$13,176 million",E1,rel,True,True,True
+MSFT-4,2,"$13,176 million",E2,rel,True,True,True
+MSFT-4,3,"13,176 million USD",E2,rel,True,True,True

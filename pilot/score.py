@@ -116,8 +116,11 @@ def main(path, allow_partial=False):
     res = {"model": sorted({s["model_served"] for s in scored}), "provider": first["provider"],
            "cli_version": first.get("cli_version"),
            "settings": first["settings"], "run_date": min(s["run_at"] for s in scored)[:10],
+           "run_window": (lambda a, b: f"{a[:10]} between {a[11:16]} and {b[11:16]} UTC" if len(a) > 16 and a[:10] == b[:10] else None)(
+               min(s["run_at"] for s in scored), max(s["run_at"] for s in scored)),
            "runs_file": os.path.relpath(path, ROOT), "scored_file": os.path.relpath(out, ROOT),
            "summary_csv": os.path.relpath(summ_path, ROOT),
+           "meta_file": (lambda m: os.path.relpath(m, ROOT) if os.path.exists(m) else None)(path.replace("runs-", "run-meta-").replace(".jsonl", ".json")),
            "summary": summary, "changes": changes,
            "scope": "full" if len(scored_cases) == len(all_cases) else ("one-case" if len(scored_cases) == 1 else "partial"),
            "cases_scored": scored_cases, "cases_pending": [c for c in all_cases if c not in scored_cases],
